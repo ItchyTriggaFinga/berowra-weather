@@ -370,7 +370,7 @@
     const FORCE_PUBLIC_PROXIES = false;
 
     const getCodeUpdateLabel = () => {
-      return `2026-11-03 08:50 • Shadow on the centre temperature`;
+      return `2026-12-23 20:40 • Flat synthesised temperature series`;
     };
 
     const BASE = 'http://www.mudiefamily.org/weather/';
@@ -804,7 +804,8 @@
       let tempHistorySynthesized=false;
       if (Number.isFinite(temp) && Number.isFinite(tempMean) && Math.abs(tempMean - temp) > 6) {
         tempHistorySynthesized=true;
-        hourlyTemps=Array.from({length:12},(_,i)=>+(temp - 1.5 + i*0.25 + (Math.random()*0.4-0.2)).toFixed(1));
+        const liveTemp=+temp.toFixed(1);
+        hourlyTemps=Array.from({length:12},()=>liveTemp);
       }
       let hourlyWindKmh;
       const windKnotsSeries=Array.from({length:12},(_,i)=>{
@@ -878,7 +879,7 @@
         {label:'Highest heat index',...rec(b+114),unit:'°C'},
         {label:'Highest solar',...rec(bx+0),unit:'W/m²'},
         {label:'Highest UV',...rec(bx+6),unit:''}
-      ].filter(r=>!(r.stamp==='—' && (!Number.isFinite(r.value) || r.value===0)));
+      ].filter(r=>!(r.stamp==='—' && (!Number.isFinite(r.value) || r.value===0)) && !(r.label==='Lowest temperature' && r.value===0 && /\bDec\b/.test(r.stamp)));
       const fmtVal=row=>{
         if(!Number.isFinite(row.value))return'—';
         const v=row.transform?row.transform(row.value):row.value;
@@ -916,7 +917,7 @@
         const peak=Math.max(0,...(data.filter(v=>Number.isFinite(v))));
         if (wrap) wrap.classList.toggle('is-empty', peak < 0.05);
       }
-      const windColor=opts.synthesized&&canvasId==='wind24Chart'?'#fb923c':def.color;
+      const windColor=opts.synthesized&&(canvasId==='wind24Chart'||canvasId==='temp24Chart')?'#fb923c':def.color;
       if (chartInstances[canvasId]) {
         const ch=chartInstances[canvasId];
         ch.data.labels=labels;
